@@ -1,0 +1,1157 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1.0" />
+  <title>Dev Task Tracker</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;600;700;900&family=Rajdhani:wght@300;400;500;600;700&family=Share+Tech+Mono&display=swap"
+    rel="stylesheet" />
+  <script src="data.js"></script>
+  <style>
+    *,
+    *::before,
+    *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0
+    }
+
+    :root {
+      --bg: #04060f;
+      --grid-line: rgba(255, 255, 255, 0.026);
+      --text: #dde8ff;
+      --muted: #4a5980;
+      --muted2: #2a3350;
+      --ok: #00ff88;
+      --warn: #ffb300;
+      --danger: #ff2d55;
+    }
+
+    html,
+    body {
+      height: 100%;
+      overflow: hidden;
+      background: var(--bg)
+    }
+
+    body {
+      background-color: var(--bg);
+      background-image:
+        linear-gradient(var(--grid-line) 1px, transparent 1px),
+        linear-gradient(90deg, var(--grid-line) 1px, transparent 1px);
+      background-size: 44px 44px;
+      font-family: 'Rajdhani', sans-serif;
+      color: var(--text);
+    }
+
+    body::after {
+      content: '';
+      position: fixed;
+      inset: 0;
+      background: radial-gradient(ellipse at center, transparent 30%, rgba(4, 6, 15, 0.92) 100%);
+      pointer-events: none;
+      z-index: 1;
+    }
+
+    #app {
+      position: relative;
+      z-index: 2;
+      display: flex;
+      flex-direction: column;
+      height: 100vh;
+      padding: 14px 18px 12px;
+      gap: 10px;
+    }
+
+    /* ══════════════ HEADER ══════════════ */
+    header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-shrink: 0;
+      padding-bottom: 12px;
+      position: relative;
+    }
+
+    header::after {
+      content: '';
+      position: absolute;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      height: 1px;
+      background: linear-gradient(90deg, transparent, rgba(0, 200, 255, 0.35) 15%, rgba(0, 200, 255, 0.9) 50%, rgba(0, 200, 255, 0.35) 85%, transparent);
+    }
+
+    .h-left {
+      display: flex;
+      flex-direction: column;
+      gap: 2px
+    }
+
+    .proj-eyebrow {
+      font-family: 'Share Tech Mono', monospace;
+      font-size: 0.55rem;
+      color: var(--muted);
+      letter-spacing: 0.28em;
+      text-transform: uppercase
+    }
+
+    .proj-title {
+      font-family: 'Orbitron', sans-serif;
+      font-size: 1.5rem;
+      font-weight: 900;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: #fff;
+      line-height: 1;
+      text-shadow: 0 0 30px rgba(0, 200, 255, 0.5)
+    }
+
+    .proj-tags {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin-top: 4px
+    }
+
+    .tag {
+      font-family: 'Share Tech Mono', monospace;
+      font-size: 0.54rem;
+      padding: 2px 8px;
+      border-radius: 2px;
+      letter-spacing: 0.1em;
+      text-transform: uppercase
+    }
+
+    .tag-v {
+      border: 1px solid var(--muted2);
+      color: var(--muted)
+    }
+
+    .tag-live {
+      border: 1px solid rgba(0, 255, 136, 0.5);
+      color: var(--ok);
+      background: rgba(0, 255, 136, 0.08);
+      display: flex;
+      align-items: center;
+      gap: 5px
+    }
+
+    .tag-dot {
+      width: 5px;
+      height: 5px;
+      border-radius: 50%;
+      background: var(--ok);
+      box-shadow: 0 0 6px var(--ok);
+      animation: blink 1.1s ease-in-out infinite
+    }
+
+    @keyframes blink {
+
+      0%,
+      100% {
+        opacity: 1;
+        transform: scale(1)
+      }
+
+      50% {
+        opacity: 0.15;
+        transform: scale(0.55)
+      }
+    }
+
+    .h-center {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 3px
+    }
+
+    .sys-badge {
+      font-family: 'Share Tech Mono', monospace;
+      font-size: 0.53rem;
+      color: var(--ok);
+      letter-spacing: 0.22em;
+      text-transform: uppercase;
+      opacity: 0.85
+    }
+
+    .clock {
+      font-family: 'Orbitron', sans-serif;
+      font-size: 2.3rem;
+      font-weight: 700;
+      color: #fff;
+      letter-spacing: 0.14em;
+      line-height: 1;
+      text-shadow: 0 0 28px rgba(0, 200, 255, 0.7)
+    }
+
+    .clock-date {
+      font-family: 'Share Tech Mono', monospace;
+      font-size: 0.57rem;
+      color: var(--muted);
+      letter-spacing: 0.1em
+    }
+
+    .h-right {}
+
+    .deadline-box {
+      border: 1px solid rgba(255, 179, 0, 0.22);
+      background: rgba(255, 179, 0, 0.04);
+      border-radius: 5px;
+      padding: 8px 14px;
+      text-align: right;
+      position: relative;
+      overflow: hidden
+    }
+
+    .deadline-box::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 1px;
+      background: linear-gradient(90deg, transparent, rgba(255, 179, 0, 0.55), transparent)
+    }
+
+    .dl-label {
+      font-family: 'Share Tech Mono', monospace;
+      font-size: 0.51rem;
+      color: var(--muted);
+      letter-spacing: 0.16em;
+      text-transform: uppercase
+    }
+
+    .dl-date {
+      font-family: 'Orbitron', sans-serif;
+      font-size: 1rem;
+      font-weight: 700;
+      color: var(--warn);
+      letter-spacing: 0.06em;
+      margin-top: 2px;
+      text-shadow: 0 0 14px rgba(255, 179, 0, 0.55)
+    }
+
+    .dl-rem {
+      font-family: 'Share Tech Mono', monospace;
+      font-size: 0.57rem;
+      margin-top: 2px;
+      letter-spacing: 0.06em
+    }
+
+    /* ══════════════ GRID ══════════════ */
+    #grid {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 10px;
+      flex: 1;
+      /* fill all remaining vertical space */
+      min-height: 0;
+      /* critical for flex children to shrink */
+    }
+
+    /* ══════════════ CARD ══════════════ */
+    .card {
+      position: relative;
+      background: linear-gradient(170deg, rgba(10, 17, 36, 0.97) 0%, rgba(5, 8, 18, 0.99) 100%);
+      border: 1px solid rgba(255, 255, 255, 0.06);
+      border-radius: 8px;
+      /* KEY: cards fill the full grid row height */
+      display: flex;
+      flex-direction: column;
+      height: 100%;
+      overflow: hidden;
+      animation: cardIn 0.5s cubic-bezier(0.2, 0, 0.2, 1) both;
+    }
+
+    @keyframes cardIn {
+      from {
+        opacity: 0;
+        transform: translateY(12px) scale(0.985)
+      }
+
+      to {
+        opacity: 1;
+        transform: none
+      }
+    }
+
+    /* Top accent line */
+    .card::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 3px;
+      background: linear-gradient(90deg, transparent, var(--c) 25%, var(--c) 75%, transparent);
+      box-shadow: 0 0 20px var(--c), 0 0 40px var(--c-30);
+      z-index: 4;
+    }
+
+    /* Corner cut */
+    .card-corner {
+      position: absolute;
+      top: 0;
+      right: 0;
+      width: 22px;
+      height: 22px;
+      background: var(--c);
+      clip-path: polygon(100% 0, 0 0, 100% 100%);
+      opacity: 0.2;
+      z-index: 5
+    }
+
+    /* Ambient top glow */
+    .card-glow {
+      position: absolute;
+      top: -120px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 300px;
+      height: 300px;
+      border-radius: 50%;
+      background: radial-gradient(circle, var(--c) 0%, transparent 65%);
+      opacity: 0.06;
+      pointer-events: none;
+      z-index: 0
+    }
+
+    /* ─── Developer Header ─── */
+    .c-head {
+      flex-shrink: 0;
+      display: flex;
+      align-items: center;
+      gap: 11px;
+      padding: 12px 14px 10px;
+      position: relative;
+      z-index: 1;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+    }
+
+    .av-wrap {
+      position: relative;
+      width: 50px;
+      height: 50px;
+      flex-shrink: 0
+    }
+
+    .av-ring {
+      position: absolute;
+      inset: 0;
+      border-radius: 50%;
+      border: 2px solid var(--c);
+      box-shadow: 0 0 12px var(--c), 0 0 24px var(--c-20);
+      animation: ringPulse 3s ease-in-out infinite
+    }
+
+    @keyframes ringPulse {
+
+      0%,
+      100% {
+        box-shadow: 0 0 10px var(--c), 0 0 20px var(--c-20)
+      }
+
+      50% {
+        box-shadow: 0 0 20px var(--c), 0 0 40px var(--c-30), 0 0 56px var(--c-10)
+      }
+    }
+
+    .av {
+      position: absolute;
+      inset: 3px;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-family: 'Orbitron', sans-serif;
+      font-size: 0.8rem;
+      font-weight: 700;
+      color: var(--c);
+      background: rgba(0, 0, 0, 0.72);
+      letter-spacing: 0.03em
+    }
+
+    .dev-info {
+      flex: 1;
+      min-width: 0
+    }
+
+    .dev-name {
+      font-family: 'Rajdhani', sans-serif;
+      font-weight: 700;
+      font-size: 1.12rem;
+      color: #fff;
+      letter-spacing: 0.04em;
+      line-height: 1.1;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis
+    }
+
+    .dev-role {
+      font-family: 'Share Tech Mono', monospace;
+      font-size: 0.54rem;
+      color: var(--c);
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      margin-top: 3px;
+      opacity: 0.82
+    }
+
+    .dev-hours-badge {
+      flex-shrink: 0;
+      text-align: right;
+      background: var(--c-tint);
+      border: 1px solid var(--c-border);
+      border-radius: 4px;
+      padding: 5px 10px;
+    }
+
+    .dev-hours-lbl {
+      font-family: 'Share Tech Mono', monospace;
+      font-size: 0.44rem;
+      color: var(--muted);
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      display: block
+    }
+
+    .dev-hours-val {
+      font-family: 'Orbitron', sans-serif;
+      font-size: 1.1rem;
+      font-weight: 700;
+      color: var(--c);
+      letter-spacing: 0.04em;
+      text-shadow: 0 0 12px var(--c);
+      display: block;
+      margin-top: 1px;
+      line-height: 1
+    }
+
+    /* ─── Active Task ─── */
+    .c-active {
+      flex-shrink: 0;
+      margin: 10px 10px 0;
+      border-radius: 5px;
+      padding: 11px 13px 13px;
+      background: var(--c-tint);
+      border: 1px solid var(--c-border);
+      position: relative;
+      overflow: hidden;
+      z-index: 1;
+    }
+
+    .c-active::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: -200%;
+      width: 80%;
+      height: 100%;
+      background: linear-gradient(90deg, transparent, var(--c-shine), transparent);
+      animation: sweep 6s linear infinite;
+      pointer-events: none;
+    }
+
+    @keyframes sweep {
+      0% {
+        left: -100%
+      }
+
+      100% {
+        left: 250%
+      }
+    }
+
+    .active-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-family: 'Share Tech Mono', monospace;
+      font-size: 0.52rem;
+      color: var(--c);
+      letter-spacing: 0.18em;
+      text-transform: uppercase;
+      margin-bottom: 5px
+    }
+
+    .active-dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: var(--c);
+      box-shadow: 0 0 8px var(--c);
+      animation: blink 0.9s ease-in-out infinite
+    }
+
+    .active-name {
+      font-family: 'Rajdhani', sans-serif;
+      font-weight: 700;
+      font-size: 1.1rem;
+      color: #fff;
+      line-height: 1.2;
+      margin-bottom: 9px;
+      letter-spacing: 0.02em
+    }
+
+    .prog-hero {
+      display: flex;
+      align-items: flex-end;
+      gap: 8px;
+      margin-bottom: 8px
+    }
+
+    .pct-num {
+      font-family: 'Orbitron', sans-serif;
+      font-weight: 900;
+      font-size: 2.8rem;
+      line-height: 1;
+      color: var(--c);
+      text-shadow: 0 0 28px var(--c), 0 0 56px var(--c-40);
+      letter-spacing: -0.02em
+    }
+
+    .pct-sub {
+      font-family: 'Share Tech Mono', monospace;
+      font-size: 0.56rem;
+      color: var(--muted);
+      letter-spacing: 0.1em;
+      padding-bottom: 6px;
+      text-transform: uppercase
+    }
+
+    .prog-track {
+      height: 11px;
+      background: rgba(0, 0, 0, 0.5);
+      border-radius: 99px;
+      border: 1px solid rgba(255, 255, 255, 0.055);
+      overflow: visible;
+      position: relative;
+      margin-bottom: 9px
+    }
+
+    .prog-fill {
+      height: 100%;
+      border-radius: 99px;
+      background: linear-gradient(90deg, var(--c-dark) 0%, var(--c) 100%);
+      box-shadow: 0 0 16px var(--c), 0 0 32px var(--c-40);
+      position: relative;
+      transition: width 2s cubic-bezier(0.4, 0, 0.2, 1)
+    }
+
+    .prog-fill::after {
+      content: '';
+      position: absolute;
+      right: -4px;
+      top: 50%;
+      transform: translateY(-50%);
+      width: 14px;
+      height: 14px;
+      border-radius: 50%;
+      background: var(--c);
+      box-shadow: 0 0 10px var(--c), 0 0 20px var(--c), 0 0 30px var(--c-50);
+      filter: blur(1px)
+    }
+
+    .meta-row {
+      display: flex;
+      gap: 5px
+    }
+
+    .m-chip {
+      flex: 1;
+      background: rgba(0, 0, 0, 0.35);
+      border: 1px solid rgba(255, 255, 255, 0.055);
+      border-radius: 3px;
+      padding: 5px 6px;
+      text-align: center
+    }
+
+    .m-chip-l {
+      font-family: 'Share Tech Mono', monospace;
+      font-size: 0.46rem;
+      color: var(--muted);
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      display: block
+    }
+
+    .m-chip-v {
+      font-family: 'Orbitron', sans-serif;
+      font-size: 0.82rem;
+      font-weight: 600;
+      color: var(--text);
+      display: block;
+      margin-top: 2px;
+      letter-spacing: 0.04em
+    }
+
+    .m-chip-v.hi {
+      color: var(--c);
+      text-shadow: 0 0 10px var(--c)
+    }
+
+    /* ─── Queue — KEY SECTION: fills all remaining space ─── */
+    .c-queue {
+      flex: 1;
+      /* grow to fill all remaining card height */
+      min-height: 0;
+      display: flex;
+      flex-direction: column;
+      padding: 8px 10px 6px;
+      position: relative;
+      z-index: 1;
+    }
+
+    .q-label {
+      font-family: 'Share Tech Mono', monospace;
+      font-size: 0.52rem;
+      color: var(--muted);
+      letter-spacing: 0.22em;
+      text-transform: uppercase;
+      padding: 0 4px 6px;
+      flex-shrink: 0;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .q-label::after {
+      content: '';
+      flex: 1;
+      height: 1px;
+      background: linear-gradient(90deg, rgba(255, 255, 255, 0.07), transparent)
+    }
+
+    /* Items flex to fill ALL available queue space */
+    .q-items {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+      min-height: 0;
+    }
+
+    .q-item {
+      flex: 1;
+      /* each item takes equal share of queue height */
+      min-height: 0;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 0 10px;
+      border-radius: 5px;
+      background: rgba(255, 255, 255, 0.022);
+      border: 1px solid rgba(255, 255, 255, 0.05);
+      position: relative;
+      overflow: hidden;
+      animation: fadeUp 0.4s ease both;
+      transition: background 0.2s, border-color 0.2s;
+    }
+
+    /* Subtle left accent stripe per item */
+    .q-item::before {
+      content: '';
+      position: absolute;
+      left: 0;
+      top: 15%;
+      bottom: 15%;
+      width: 3px;
+      border-radius: 99px;
+      background: var(--c);
+      box-shadow: 0 0 8px var(--c);
+      opacity: 0.55;
+    }
+
+    @keyframes fadeUp {
+      from {
+        opacity: 0;
+        transform: translateY(8px)
+      }
+
+      to {
+        opacity: 1;
+        transform: none
+      }
+    }
+
+    .q-num {
+      font-family: 'Orbitron', sans-serif;
+      font-size: 1.05rem;
+      font-weight: 700;
+      color: var(--c);
+      min-width: 28px;
+      flex-shrink: 0;
+      opacity: 0.7;
+      text-shadow: 0 0 10px var(--c);
+      line-height: 1;
+    }
+
+    .q-name {
+      flex: 1;
+      font-family: 'Rajdhani', sans-serif;
+      font-weight: 600;
+      font-size: 1.05rem;
+      color: rgba(210, 228, 255, 0.88);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      letter-spacing: 0.02em;
+      line-height: 1.2;
+    }
+
+    .q-pill {
+      flex-shrink: 0;
+      font-family: 'Orbitron', sans-serif;
+      font-size: 0.72rem;
+      font-weight: 600;
+      color: var(--c);
+      background: rgba(0, 0, 0, 0.45);
+      border: 1px solid var(--c-border);
+      border-radius: 3px;
+      padding: 3px 9px;
+      letter-spacing: 0.05em;
+      text-shadow: 0 0 8px var(--c);
+    }
+
+    /* ─── Card Bottom Stats Row ─── */
+    .c-stats {
+      flex-shrink: 0;
+      display: flex;
+      gap: 0;
+      margin: 5px 10px 10px;
+      border-radius: 5px;
+      overflow: hidden;
+      border: 1px solid rgba(255, 255, 255, 0.06);
+    }
+
+    .cs-item {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 7px 5px;
+      background: rgba(0, 0, 0, 0.35);
+      border-right: 1px solid rgba(255, 255, 255, 0.05);
+      gap: 2px;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .cs-item:last-child {
+      border-right: none
+    }
+
+    /* Bottom glow line per stat */
+    .cs-item::after {
+      content: '';
+      position: absolute;
+      bottom: 0;
+      left: 10%;
+      right: 10%;
+      height: 2px;
+      border-radius: 99px;
+      background: var(--c);
+      box-shadow: 0 0 8px var(--c);
+      opacity: 0.5;
+    }
+
+    .cs-lbl {
+      font-family: 'Share Tech Mono', monospace;
+      font-size: 0.45rem;
+      color: var(--muted);
+      letter-spacing: 0.12em;
+      text-transform: uppercase
+    }
+
+    .cs-val {
+      font-family: 'Orbitron', sans-serif;
+      font-size: 0.9rem;
+      font-weight: 700;
+      color: var(--c);
+      letter-spacing: 0.04em;
+      text-shadow: 0 0 10px var(--c);
+      line-height: 1
+    }
+
+    /* ══════════════ BOTTOM BAR ══════════════ */
+    #bottom {
+      display: flex;
+      gap: 10px;
+      flex-shrink: 0;
+      align-items: stretch
+    }
+
+    #ep {
+      min-width: 285px;
+      border-radius: 6px;
+      border: 1px solid var(--ep-bdr, rgba(255, 255, 255, 0.07));
+      background: var(--ep-bg, rgba(7, 12, 26, 0.9));
+      padding: 11px 18px;
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      position: relative;
+      overflow: hidden;
+    }
+
+    #ep::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 2px;
+      background: var(--ep-acc, rgba(255, 255, 255, 0.1));
+      box-shadow: 0 0 16px var(--ep-acc)
+    }
+
+    .ep-icon {
+      font-size: 2rem;
+      line-height: 1;
+      flex-shrink: 0
+    }
+
+    .ep-body {
+      flex: 1
+    }
+
+    .ep-lbl {
+      font-family: 'Orbitron', sans-serif;
+      font-size: 0.6rem;
+      font-weight: 600;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: var(--ep-col, var(--muted))
+    }
+
+    .ep-note {
+      font-family: 'Share Tech Mono', monospace;
+      font-size: 0.56rem;
+      color: var(--muted);
+      margin-top: 4px;
+      line-height: 1.4
+    }
+
+    .ep-val {
+      font-family: 'Orbitron', sans-serif;
+      font-size: 2rem;
+      font-weight: 900;
+      letter-spacing: 0.04em;
+      line-height: 1;
+      color: var(--ep-col, #fff);
+      text-shadow: 0 0 24px var(--ep-col, #fff);
+      white-space: nowrap
+    }
+
+    #stats {
+      flex: 1;
+      display: flex;
+      border: 1px solid rgba(255, 255, 255, 0.055);
+      border-radius: 6px;
+      overflow: hidden;
+      background: rgba(7, 12, 26, 0.9)
+    }
+
+    .s-item {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      gap: 3px;
+      padding: 10px 8px;
+      border-right: 1px solid rgba(255, 255, 255, 0.04);
+      position: relative
+    }
+
+    .s-item:last-child {
+      border-right: none
+    }
+
+    .s-item::after {
+      content: '';
+      position: absolute;
+      bottom: 0;
+      left: 22%;
+      right: 22%;
+      height: 2px;
+      border-radius: 99px;
+      background: var(--sc, #0cf);
+      box-shadow: 0 0 8px var(--sc, #0cf);
+      opacity: 0.65
+    }
+
+    .s-lbl {
+      font-family: 'Share Tech Mono', monospace;
+      font-size: 0.49rem;
+      color: var(--muted);
+      letter-spacing: 0.14em;
+      text-transform: uppercase
+    }
+
+    .s-val {
+      font-family: 'Orbitron', sans-serif;
+      font-size: 1.3rem;
+      font-weight: 700;
+      letter-spacing: 0.04em;
+      line-height: 1;
+      color: var(--sc, #fff);
+      text-shadow: 0 0 14px var(--sc, transparent)
+    }
+  </style>
+</head>
+
+<body>
+  <div id="app">
+
+    <header>
+      <div class="h-left">
+        <div class="proj-eyebrow">// Mission Control Dashboard</div>
+        <div class="proj-title" id="proj-title">—</div>
+        <div class="proj-tags">
+          <span class="tag tag-v" id="proj-ver">—</span>
+          <span class="tag tag-live"><span class="tag-dot"></span>Live Tracking</span>
+        </div>
+      </div>
+      <div class="h-center">
+        <div class="sys-badge">● System Active</div>
+        <div class="clock" id="clock">00:00:00</div>
+        <div class="clock-date" id="clock-date">—</div>
+      </div>
+      <div class="h-right">
+        <div class="deadline-box">
+          <div class="dl-label">⬡ Project Deadline</div>
+          <div class="dl-date" id="dl-date">—</div>
+          <div class="dl-rem" id="dl-rem">—</div>
+        </div>
+      </div>
+    </header>
+
+    <div id="grid"></div>
+
+    <div id="bottom">
+      <div id="ep">
+        <div class="ep-icon" id="ep-icon">⚡</div>
+        <div class="ep-body">
+          <div class="ep-lbl" id="ep-lbl">Extra Time Needed</div>
+          <div class="ep-note" id="ep-note">Calculating…</div>
+        </div>
+        <div class="ep-val" id="ep-val">—</div>
+      </div>
+      <div id="stats">
+        <div class="s-item" style="--sc:#00c8ff">
+          <div class="s-lbl">Total Tasks</div>
+          <div class="s-val" id="s-total">—</div>
+        </div>
+        <div class="s-item" style="--sc:#00ff88">
+          <div class="s-lbl">In Progress</div>
+          <div class="s-val" id="s-inprog">—</div>
+        </div>
+        <div class="s-item" style="--sc:#c084fc">
+          <div class="s-lbl">Queued</div>
+          <div class="s-val" id="s-queued">—</div>
+        </div>
+        <div class="s-item" style="--sc:#ffb300">
+          <div class="s-lbl">Hours Left</div>
+          <div class="s-val" id="s-hours">—</div>
+        </div>
+        <div class="s-item" style="--sc:#00ff88">
+          <div class="s-lbl">Avg Progress</div>
+          <div class="s-val" id="s-avg">—</div>
+        </div>
+        <div class="s-item" style="--sc:#ff6b35">
+          <div class="s-lbl">Work Days Left</div>
+          <div class="s-val" id="s-days">—</div>
+        </div>
+      </div>
+    </div>
+
+  </div>
+  <script>
+    const hex2rgba = (h, a) => { const [r, g, b] = [h.slice(1, 3), h.slice(3, 5), h.slice(5, 7)].map(x => parseInt(x, 16)); return `rgba(${r},${g},${b},${a})` };
+    const fmtH = h => h < 1 ? `${Math.round(h * 60)}m` : `${Math.round(h * 10) / 10}h`;
+    const remH = dev => dev.currentTask.estimatedHours * (1 - dev.currentTask.progress / 100) + dev.nextTasks.reduce((s, t) => s + t.estimatedHours, 0);
+    const totalOrigH = dev => dev.currentTask.estimatedHours + dev.nextTasks.reduce((s, t) => s + t.estimatedHours, 0);
+
+    function workDaysLeft() {
+      const n = new Date(), d = new Date(PROJECT.deadline);
+      let c = new Date(n), days = 0; c.setHours(0, 0, 0, 0); d.setHours(0, 0, 0, 0);
+      while (c < d) { if (c.getDay() !== 0 && c.getDay() !== 6) days++; c.setDate(c.getDate() + 1); }
+      return days;
+    }
+
+    function tick() {
+      const n = new Date(), p = v => String(v).padStart(2, '0');
+      document.getElementById('clock').textContent = `${p(n.getHours())}:${p(n.getMinutes())}:${p(n.getSeconds())}`;
+      document.getElementById('clock-date').textContent = n.toLocaleDateString('en-US', { weekday: 'long', day: '2-digit', month: 'short', year: 'numeric' });
+    }
+    setInterval(tick, 1000); tick();
+
+    function buildHeader() {
+      document.getElementById('proj-title').textContent = PROJECT.name;
+      document.getElementById('proj-ver').textContent = PROJECT.version;
+      const dl = new Date(PROJECT.deadline);
+      document.getElementById('dl-date').textContent = dl.toLocaleDateString('en-US', { day: '2-digit', month: 'short', year: 'numeric' });
+      const wd = workDaysLeft();
+      const el = document.getElementById('dl-rem');
+      el.textContent = `${wd} work day${wd !== 1 ? 's' : ''} remaining`;
+      el.style.color = wd <= 2 ? 'var(--danger)' : wd <= 5 ? 'var(--warn)' : 'var(--ok)';
+    }
+
+    function buildCards() {
+      const grid = document.getElementById('grid');
+      grid.innerHTML = '';
+      grid.style.gridTemplateColumns = `repeat(${DEVELOPERS.length},1fr)`;
+
+      const maxOrig = Math.max(...DEVELOPERS.map(totalOrigH));
+
+      DEVELOPERS.forEach((dev, di) => {
+        const c = dev.color;
+        const vars = {
+          '--c': c, '--c-10': hex2rgba(c, 0.10), '--c-20': hex2rgba(c, 0.20),
+          '--c-30': hex2rgba(c, 0.30), '--c-40': hex2rgba(c, 0.40), '--c-50': hex2rgba(c, 0.50),
+          '--c-tint': hex2rgba(c, 0.07), '--c-border': hex2rgba(c, 0.22),
+          '--c-shine': hex2rgba(c, 0.05), '--c-dark': hex2rgba(c, 0.4),
+        };
+
+        const totOrig = totalOrigH(dev);
+        const totRem = remH(dev);
+        const curRem = dev.currentTask.estimatedHours * (1 - dev.currentTask.progress / 100);
+        const doneH = totOrig - totRem;
+        const efficiencyPct = Math.round((doneH / totOrig) * 100) || 0;
+        const workloadPct = Math.round((totOrig / maxOrig) * 100);
+
+        const card = document.createElement('div');
+        card.className = 'card';
+        card.style.animationDelay = `${di * 0.07}s`;
+        Object.entries(vars).forEach(([k, v]) => card.style.setProperty(k, v));
+
+        const qHtml = dev.nextTasks.slice(0, 5).map((t, i) => `
+      <div class="q-item" style="animation-delay:${0.1 + i * 0.08}s">
+        <span class="q-num">${String(i + 1).padStart(2, '0')}</span>
+        <span class="q-name">${t.title}</span>
+        <span class="q-pill">${fmtH(t.estimatedHours)}</span>
+      </div>
+    `).join('');
+
+        card.innerHTML = `
+      <div class="card-corner"></div>
+      <div class="card-glow"></div>
+
+      <div class="c-head">
+        <div class="av-wrap">
+          <div class="av-ring"></div>
+          <div class="av">${dev.avatar}</div>
+        </div>
+        <div class="dev-info">
+          <div class="dev-name">${dev.name}</div>
+          <div class="dev-role">${dev.role}</div>
+        </div>
+        <div class="dev-hours-badge">
+          <span class="dev-hours-lbl">Remaining</span>
+          <span class="dev-hours-val">${fmtH(Math.round(totRem * 10) / 10)}</span>
+        </div>
+      </div>
+
+      <div class="c-active">
+        <div class="active-chip"><span class="active-dot"></span>Active Task</div>
+        <div class="active-name">${dev.currentTask.title}</div>
+        <div class="prog-hero">
+          <div class="pct-num">${dev.currentTask.progress}%</div>
+          <div class="pct-sub">Complete</div>
+        </div>
+        <div class="prog-track">
+          <div class="prog-fill" style="width:${dev.currentTask.progress}%"></div>
+        </div>
+        <div class="meta-row">
+          <div class="m-chip">
+            <span class="m-chip-l">Est.</span>
+            <span class="m-chip-v">${fmtH(dev.currentTask.estimatedHours)}</span>
+          </div>
+          <div class="m-chip">
+            <span class="m-chip-l">Left</span>
+            <span class="m-chip-v hi">${fmtH(Math.round(curRem * 10) / 10)}</span>
+          </div>
+          <div class="m-chip">
+            <span class="m-chip-l">Queue</span>
+            <span class="m-chip-v">${dev.nextTasks.length}</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="c-queue">
+        <div class="q-label">↓ Upcoming Queue</div>
+        <div class="q-items">${qHtml}</div>
+      </div>
+
+      <div class="c-stats">
+        <div class="cs-item">
+          <span class="cs-lbl">Total Est.</span>
+          <span class="cs-val">${fmtH(totOrig)}</span>
+        </div>
+        <div class="cs-item">
+          <span class="cs-lbl">Done</span>
+          <span class="cs-val">${efficiencyPct}%</span>
+        </div>
+        <div class="cs-item">
+          <span class="cs-lbl">Tasks</span>
+          <span class="cs-val">${1 + dev.nextTasks.length}</span>
+        </div>
+        <div class="cs-item">
+          <span class="cs-lbl">Workload</span>
+          <span class="cs-val">${workloadPct}%</span>
+        </div>
+      </div>
+    `;
+        grid.appendChild(card);
+      });
+    }
+
+    function updateStatus() {
+      const wd = workDaysLeft();
+      const maxH = Math.max(...DEVELOPERS.map(remH));
+      const extraH = Math.max(0, maxH - (wd * PROJECT.workHoursPerDay));
+      const extraD = Math.ceil(extraH / PROJECT.workHoursPerDay);
+      const totH = DEVELOPERS.reduce((s, d) => s + remH(d), 0);
+      const avgP = DEVELOPERS.reduce((s, d) => s + d.currentTask.progress, 0) / DEVELOPERS.length;
+
+      document.getElementById('s-total').textContent = DEVELOPERS.reduce((s, d) => s + 1 + d.nextTasks.length, 0);
+      document.getElementById('s-inprog').textContent = DEVELOPERS.length;
+      document.getElementById('s-queued').textContent = DEVELOPERS.reduce((s, d) => s + d.nextTasks.length, 0);
+      document.getElementById('s-hours').textContent = `${Math.ceil(totH)}h`;
+      document.getElementById('s-avg').textContent = `${Math.round(avgP)}%`;
+      const dEl = document.getElementById('s-days');
+      dEl.textContent = wd;
+      dEl.style.color = wd <= 2 ? 'var(--danger)' : wd <= 5 ? 'var(--warn)' : 'var(--ok)';
+      dEl.style.textShadow = `0 0 14px ${wd <= 2 ? 'var(--danger)' : wd <= 5 ? 'var(--warn)' : 'var(--ok)'}`;
+
+      const ep = document.getElementById('ep');
+      const set = (icon, lbl, note, val, bdr, bg, acc, col) => {
+        document.getElementById('ep-icon').textContent = icon;
+        const lb = document.getElementById('ep-lbl'); lb.textContent = lbl; lb.style.color = col;
+        document.getElementById('ep-note').textContent = note;
+        const vl = document.getElementById('ep-val'); vl.textContent = val; vl.style.color = col; vl.style.textShadow = `0 0 24px ${col}`;
+        ep.style.setProperty('--ep-bdr', bdr); ep.style.setProperty('--ep-bg', bg); ep.style.setProperty('--ep-acc', acc); ep.style.setProperty('--ep-col', col);
+      };
+
+      if (extraD === 0) set('✅', 'On Track', 'All tasks fit within deadline window ✓', '0 days', 'rgba(0,255,136,0.28)', 'rgba(0,255,136,0.05)', 'rgba(0,255,136,0.6)', 'var(--ok)');
+      else if (extraD <= 2) set('⚠️', 'Extra Time Needed', `${extraD} extra day${extraD > 1 ? 's' : ''} over deadline — manageable`, `+${extraD} day${extraD > 1 ? 's' : ''}`, 'rgba(255,179,0,0.28)', 'rgba(255,179,0,0.05)', 'rgba(255,179,0,0.6)', 'var(--warn)');
+      else set('🚨', 'Deadline at Risk!', `${extraD} extra days required — review scope now`, `+${extraD} days`, 'rgba(255,45,85,0.32)', 'rgba(255,45,85,0.07)', 'rgba(255,45,85,0.65)', 'var(--danger)');
+    }
+
+    function init() { buildHeader(); buildCards(); updateStatus() }
+    init();
+    setInterval(init, 60000);
+  </script>
+</body>
+
+</html>
